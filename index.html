@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dibujos en disco</title>
+<meta name="description" content="Prepara una foto para grabarla como dibujo en la cara de un DVD y envíala para grabar.">
+<meta name="theme-color" content="#3d348b">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dibujos en disco">
+<link rel="stylesheet" href="estilo.css">
+<script src="config.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="barra">
+  <div class="barra-izq">
+    <button id="deshacer" class="icono" title="Deshacer (Ctrl+Z)" aria-label="Deshacer" disabled>↶</button>
+    <button id="rehacer" class="icono" title="Rehacer (Ctrl+Y)" aria-label="Rehacer" disabled>↷</button>
+  </div>
+  <h1>Dibujos en disco</h1>
+  <div class="barra-der">
+    <button id="instalar" class="pequeno" hidden>Instalar app</button>
+    <button id="ayuda" class="icono" title="Cómo funciona" aria-label="Cómo funciona">?</button>
+  </div>
+</header>
+
+<main>
+  <section class="vista">
+    <div class="lienzo-caja" id="caja">
+      <canvas id="lienzo" aria-label="Vista previa del disco"></canvas>
+      <div class="vacio" id="vacio">
+        <p class="vacio-titulo">Elige una foto</p>
+        <p>Luego muévela con el dedo o el mouse. Con dos dedos o la rueda cambias el tamaño.</p>
+        <button class="principal grande" data-elegir>Elegir foto…</button>
+      </div>
+    </div>
+    <p class="nota-vista" id="nota-vista">Vista aproximada: lo oscuro es lo que se quema en el disco.</p>
+  </section>
+
+  <section class="ajustes">
+    <div class="grupo">
+      <div class="grupo-cabeza">
+        <h2>1. Foto</h2>
+        <button id="restablecer" class="plano">Restablecer</button>
+      </div>
+      <div class="fila">
+        <div class="fila-texto"><span>Archivo</span><small id="nombre-foto">Ninguna foto elegida</small></div>
+        <button data-elegir>Elegir…</button>
+      </div>
+      <div class="fila">
+        <span>Encaje</span>
+        <div class="segmentos" data-campo="fit">
+          <button data-valor="cover">Llenar el disco</button>
+          <button data-valor="contain">Foto completa</button>
+        </div>
+      </div>
+      <label class="fila deslizador"><span>Tamaño <output data-para="zoom"></output></span>
+        <input type="range" data-campo="zoom" min="50" max="250" step="1"></label>
+      <label class="fila deslizador"><span>Mover a los lados <output data-para="offX"></output></span>
+        <input type="range" data-campo="offX" min="-100" max="100" step="0.5"></label>
+      <label class="fila deslizador"><span>Mover arriba o abajo <output data-para="offY"></output></span>
+        <input type="range" data-campo="offY" min="-100" max="100" step="0.5"></label>
+      <div class="fila">
+        <span>Girar <small id="giro-texto">0°</small></span>
+        <div class="botones">
+          <button id="girar-izq" aria-label="Girar 90 grados a la izquierda">↺ 90°</button>
+          <button id="girar-der" aria-label="Girar 90 grados a la derecha">↻ 90°</button>
+        </div>
+      </div>
+      <label class="fila deslizador"><span>Enderezar <output data-para="tilt"></output></span>
+        <input type="range" data-campo="tilt" min="-45" max="45" step="0.5"></label>
+      <label class="fila interruptor"><span>Espejo horizontal<small>Útil si un texto sale al revés</small></span>
+        <input type="checkbox" data-campo="flipH"></label>
+      <label class="fila interruptor"><span>Espejo vertical</span>
+        <input type="checkbox" data-campo="flipV"></label>
+      <label class="fila interruptor"><span>Invertir colores<small>Lo claro pasa a oscuro y al revés</small></span>
+        <input type="checkbox" data-campo="invert"></label>
+      <div class="fila">
+        <span>Fondo</span>
+        <div class="segmentos" data-campo="bg">
+          <button data-valor="white">Blanco</button>
+          <button data-valor="black">Negro</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <div class="grupo-cabeza"><h2>2. Tono</h2></div>
+      <label class="fila deslizador"><span>Difuminado <output data-para="dither"></output><small>Más alto = degradados más suaves</small></span>
+        <input type="range" data-campo="dither" min="0" max="100" step="1"></label>
+      <label class="fila deslizador"><span>Brillo <output data-para="bright"></output></span>
+        <input type="range" data-campo="bright" min="-64" max="64" step="1"></label>
+      <label class="fila deslizador"><span>Contraste <output data-para="contrast"></output><small>Más alto = negros y blancos más marcados</small></span>
+        <input type="range" data-campo="contrast" min="-50" max="100" step="1"></label>
+      <label class="fila interruptor"><span>Corrección gamma<small>Aclara los tonos medios de las fotos</small></span>
+        <input type="checkbox" data-campo="gamma"></label>
+      <div class="fila" id="fila-niveles">
+        <span>Niveles de gris</span>
+        <div class="segmentos" data-campo="levels">
+          <button data-valor="2">2</button>
+          <button data-valor="4">4 (solo CD)</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="grupo" id="grupo-disco">
+      <summary><h2>3. Disco</h2><small id="resumen-disco"></small></summary>
+      <p class="explica">Déjalo como está salvo que te pidan otro disco: ya viene elegido el que se usa para grabar.</p>
+      <label class="fila"><span>Tipo de disco</span>
+        <select id="tipo"><option value="dvd">DVD</option><option value="cd">CD</option><option value="bd">Blu-ray</option></select></label>
+      <label class="fila"><span>Marca / modelo</span><select id="preset"></select></label>
+      <p class="explica" id="fuente-preset"></p>
+    </details>
+
+    <div class="grupo enviar">
+      <div class="grupo-cabeza"><h2>4. Enviar para grabar</h2></div>
+      <label class="fila campo"><span>Nombre del diseño</span>
+        <input type="text" id="nombre" maxlength="80" placeholder="Por ejemplo: Foto de la abuela" autocomplete="off"></label>
+      <label class="fila campo"><span>Tu nombre</span>
+        <input type="text" id="autor" maxlength="60" placeholder="Para saber de quién es" autocomplete="name"></label>
+      <label class="fila campo"><span>Nota <small>(opcional)</small></span>
+        <textarea id="nota" maxlength="500" rows="2" placeholder="Cuántos discos, para cuándo…"></textarea></label>
+      <label class="fila campo" id="fila-clave"><span>Código de envío <small>(te lo da quien graba)</small></span>
+        <input type="text" id="clave" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <div class="acciones">
+        <button id="enviar" class="principal grande" disabled>Enviar para grabar</button>
+        <button id="descargar" disabled>Descargar archivo</button>
+      </div>
+      <p class="estado" id="estado" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="archivo" accept="image/*" hidden>
+
+<dialog id="dialogo-ayuda">
+  <h2>Cómo funciona</h2>
+  <ol>
+    <li><b>Elige una foto</b> de tu celular o computador.</li>
+    <li><b>Acomódala</b>: arrástrala con el dedo o el mouse; con dos dedos (o la rueda del mouse) cambias el tamaño. Abajo hay más ajustes.</li>
+    <li>Mira la vista previa: <b>lo oscuro es lo que se quema</b>. Las fotos con buen contraste y caras grandes salen mejor.</li>
+    <li>Escribe un nombre para el diseño y pulsa <b>«Enviar para grabar»</b>. Le llega a quien graba los discos.</li>
+  </ol>
+  <p>La foto no sale de tu equipo hasta que pulsas «Enviar».</p>
+  <h3>Tenerla como app</h3>
+  <p><b>iPhone (Safari):</b> botón Compartir <span aria-hidden="true">⎋</span> → «Añadir a pantalla de inicio».<br>
+     <b>Android (Chrome):</b> menú ⋮ → «Instalar app» o «Añadir a pantalla de inicio».<br>
+     <b>Windows y Linux (Chrome o Edge):</b> el icono de instalar en la barra de direcciones.</p>
+  <form method="dialog"><button class="principal">Entendido</button></form>
+</dialog>
+</body>
+</html>

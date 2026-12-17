@@ -1,0 +1,219 @@
+{
+ "cd": [
+  {
+   "id": "cd-80",
+   "nombre": "CD estándar de 80 min",
+   "sectores": 359849,
+   "sectores_utiles": 359847,
+   "r0": 24.5,
+   "r1": 56.8,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "ritek-medical-aqua",
+   "nombre": "Ritek Medical Aqua (calibrado)",
+   "sectores": 359845,
+   "sectores_utiles": 359843,
+   "r0": 24.911275,
+   "r1": 57.931155,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "verbatim-azo-43438",
+   "nombre": "Verbatim CD-R AZO 43438 (calibrado)",
+   "sectores": 359848,
+   "sectores_utiles": 359846,
+   "r0": 24.837775,
+   "r1": 58.020875,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "cd-74",
+   "nombre": "CD estándar de 74 min",
+   "sectores": 333000,
+   "sectores_utiles": 332998,
+   "r0": 24.5,
+   "r1": 56.8,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  }
+ ],
+ "dvd": [
+  {
+   "id": "lote-20261213-111101-princo-dvd-r-imprimible",
+   "nombre": "Princo DVD-R imprimible (calibrado)",
+   "sectores": 2297888,
+   "sectores_utiles": 2297888,
+   "r0": 23.931416538344646,
+   "r1": 57.984262492151,
+   "pitch_linear": 9.146439555465198e-10,
+   "pitch_quadratic": -1.898315238998622e-09,
+   "pitch_cubic": 2.4215845515717458e-09,
+   "fuente": "Calibrado el 2026-12-13 con disc-probe en una LG HL-DT-ST GP65NB60 · disco MCC 03RG20 · precisión ±0.38°. Con otra grabadora u otro lote puede hacer falta calibrar de nuevo."
+  },
+  {
+   "id": "dvd-5-120mm",
+   "nombre": "DVD estándar de 12 cm (una capa)",
+   "sectores": 2295104,
+   "sectores_utiles": 2295104,
+   "r0": 24.0,
+   "r1": 58.0,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "verbatim-dvd-r-azo-43533",
+   "nombre": "Verbatim DVD-R AZO 43533 (calibrado)",
+   "sectores": 2297888,
+   "sectores_utiles": 2297888,
+   "r0": 23.991460627731737,
+   "r1": 57.964893657925366,
+   "pitch_linear": -3.9256854319227684e-05,
+   "pitch_quadratic": 6.964795915429256e-05,
+   "pitch_cubic": -4.670918950137523e-05
+  },
+  {
+   "id": "verbatim-dvd-r-azo-43523",
+   "nombre": "Verbatim DVD-R AZO 43523 (calibrado)",
+   "sectores": 2297888,
+   "sectores_utiles": 2297888,
+   "r0": 23.991460627731737,
+   "r1": 57.964893657925366,
+   "pitch_linear": -3.9256854319227684e-05,
+   "pitch_quadratic": 6.964795915429256e-05,
+   "pitch_cubic": -4.670918950137523e-05
+  },
+  {
+   "id": "sony-dvd-r-16x-ritekf1",
+   "nombre": "Sony DVD-R 16x hecho en Taiwán, MID RITEKF1 (comunidad)",
+   "sectores": 2295104,
+   "sectores_utiles": 2294496,
+   "r0": 24.048307260988057,
+   "r1": 58.09188719892686,
+   "pitch_linear": -1.1887602837036404e-08,
+   "pitch_quadratic": 3.389399756225267e-08,
+   "pitch_cubic": -2.73140547048925e-08,
+   "fuente": "Medidas compartidas en el issue #341 de Disc Image Studio (ASUS SDRW-08D2S-U). Comprueba que tu disco diga RITEKF1."
+  },
+  {
+   "id": "verbatim-dvd-plus-r-azo-43498",
+   "nombre": "Verbatim DVD+R AZO 43498 (calibrado)",
+   "sectores": 2295104,
+   "sectores_utiles": 2295104,
+   "r0": 23.954070288547207,
+   "r1": 57.981456053451275,
+   "pitch_linear": -1.1055153059816393e-05,
+   "pitch_quadratic": -1.7233535436312236e-06,
+   "pitch_cubic": 5.55123860136712e-06
+  },
+  {
+   "id": "philips-dvd-plus-r",
+   "nombre": "Philips DVD+R (calibrado)",
+   "sectores": 2295104,
+   "sectores_utiles": 2295104,
+   "r0": 24.157723798864616,
+   "r1": 57.8810391592571,
+   "pitch_linear": -0.00015487792452410765,
+   "pitch_quadratic": 0.0001962455822194293,
+   "pitch_cubic": -8.668360288829188e-05
+  },
+  {
+   "id": "ritek-dvd-plus-r-e-series",
+   "nombre": "Ritek DVD+R serie E (calibrado)",
+   "sectores": 2295104,
+   "sectores_utiles": 2295104,
+   "r0": 24.048201325754512,
+   "r1": 58.02648816120639,
+   "pitch_linear": 4.448895078187968e-05,
+   "pitch_quadratic": -0.00010130233076827166,
+   "pitch_cubic": 6.625808735161595e-05
+  },
+  {
+   "id": "ritek-dvd-r-e-series",
+   "nombre": "Ritek DVD-R serie E (calibrado)",
+   "sectores": 2298496,
+   "sectores_utiles": 2297888,
+   "r0": 24.063109184084034,
+   "r1": 58.23373375457525,
+   "pitch_linear": -3.2229430281730407e-06,
+   "pitch_quadratic": 1.0507210681810583e-05,
+   "pitch_cubic": -8.562064227346657e-06
+  },
+  {
+   "id": "dvd-5-80mm",
+   "nombre": "DVD estándar de 8 cm (una capa)",
+   "sectores": 714544,
+   "sectores_utiles": 713936,
+   "r0": 24.0,
+   "r1": 38.0,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  }
+ ],
+ "bd": [
+  {
+   "id": "bd-r-sl-25gb",
+   "nombre": "BD-R estándar de 25 GB (una capa)",
+   "sectores": 12219392,
+   "sectores_utiles": 12219392,
+   "r0": 24.0,
+   "r1": 58.0,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "bd-r-ritek-10x",
+   "nombre": "Ritek BD-R 10x (calibrado)",
+   "sectores": 12219392,
+   "sectores_utiles": 12219392,
+   "r0": 23.98822105616562,
+   "r1": 58.023234731100764,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "bd-r-ritek-12x",
+   "nombre": "Ritek BD-R 12x (calibrado)",
+   "sectores": 12219392,
+   "sectores_utiles": 12219392,
+   "r0": 23.98795,
+   "r1": 58.02236,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "bd-r-verbatim-64099",
+   "nombre": "Verbatim BD-R 64099 (calibrado)",
+   "sectores": 12219392,
+   "sectores_utiles": 12219392,
+   "r0": 23.987042157339335,
+   "r1": 57.987960341783236,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  },
+  {
+   "id": "bd-r-verbatim-64293",
+   "nombre": "Verbatim BD-R 64293 (calibrado)",
+   "sectores": 12219392,
+   "sectores_utiles": 12219392,
+   "r0": 23.987042157339335,
+   "r1": 57.987960341783236,
+   "pitch_linear": 0,
+   "pitch_quadratic": 0,
+   "pitch_cubic": 0
+  }
+ ]
+}

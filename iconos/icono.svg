@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="50%" r="50%">
+      <stop offset="0.3" stop-color="#e8ebf2"/>
+      <stop offset="0.7" stop-color="#b9c0d4"/>
+      <stop offset="1" stop-color="#9aa3bd"/>
+    </radialGradient>
+    <clipPath id="ring">
+      <path fill-rule="evenodd" d="M64 8a56 56 0 1 0 0.01 0zM64 42a22 22 0 1 1-0.01 0z"/>
+    </clipPath>
+  </defs>
+  <circle cx="64" cy="64" r="58" fill="url(#g)" stroke="#7d86a3" stroke-width="2"/>
+  <g clip-path="url(#ring)">
+    <path d="M0 96 L34 58 L52 76 L80 40 L128 100 L128 128 L0 128Z" fill="#463c63"/>
+    <circle cx="92" cy="30" r="12" fill="#463c63"/>
+  </g>
+  <circle cx="64" cy="64" r="20" fill="#f4f5f8" stroke="#9aa3bd" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="7.5" fill="#5a5f75"/>
+</svg>
