@@ -1,6 +1,6 @@
 // Guarda la app en el equipo para que abra rápido y funcione sin conexión (enviar sí necesita internet).
 // Primero intenta la red (así siempre se ve la última versión) y, si no hay, usa la copia guardada.
-const CACHE = 'dibujos-disco-v2';
+const CACHE = 'dibujos-disco-v3';
 const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'app.js', 'config.js', 'presets.json', 'manifest.webmanifest',
   'iconos/icono.svg', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png',
   'iconos/apple-touch-icon.png'];
