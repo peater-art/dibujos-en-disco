@@ -783,7 +783,11 @@ async function enviar() {
     });
     clearTimeout(espera);
     const d = await r.json().catch(() => ({ ok: false, error: `Respuesta inesperada del servidor (${r.status}).` }));
-    if (!d.ok) throw new Error(d.error || 'No se pudo enviar.');
+    if (!d.ok) {
+      // El buzón contestó: no es la conexión (código equivocado, archivo no válido…).
+      if (/código/i.test(d.error || '')) $('#clave').focus();
+      throw Object.assign(new Error(d.error || 'No se pudo enviar.'), { sinReintento: !!d.error });
+    }
     enviado = true;
     estado('¡Enviado! Ya le llegó a quien graba los discos.', 'bien');
   } catch (e) {
