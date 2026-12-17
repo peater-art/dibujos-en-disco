@@ -16,7 +16,7 @@ Se hace una sola vez y tarda unos 5 minutos.
 4. Arriba, donde dice «Proyecto sin título», ponle un nombre: **Buzón Dibujos en disco**. Guarda con **Ctrl+S**.
 5. Pulsa el botón azul **«Implementar»** → **«Nueva implementación»**. En el engranaje ⚙ elige **«Aplicación web»** y rellena:
    - **Ejecutar como:** Yo (tu correo)
-   - **Quién tiene acceso:** Cualquier persona
+   - **Quién tiene acceso:** Cualquier usuario (en algunas versiones dice «Cualquier persona»). No elijas la opción «con una cuenta de Google», porque quien te envía diseños no tendría por qué iniciar sesión.
 
    Después pulsa **«Implementar»**.
 6. Google pide permiso. Pulsa **«Autorizar acceso»** y elige tu cuenta.
