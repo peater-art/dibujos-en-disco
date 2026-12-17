@@ -10,7 +10,7 @@
 // Licencia: GPL-3.0-or-later.
 'use strict';
 
-const VERSION = '1.0';
+const VERSION = '1.1';
 const EXPORT_SIZE = 2048;
 const MAX_FUENTE = 3600;        // lado máximo de la foto en memoria (los iPhone limitan el tamaño de los lienzos)
 const MAX_PREVIA = 1600;        // lado máximo para la vista previa (igual que el programa de escritorio)
@@ -18,6 +18,10 @@ const DISC_R = 60, HOLE_R = 7.5, CD_EDGE = 57.5;
 const LIGHT = [214, 218, 228], DARK = [70, 62, 96];
 const PRESET_INICIAL = 'lote-20261213-111101-princo-dvd-r-imprimible';
 const CLAVE_PNG = 'GrabadorImagenesDisco';
+const BLOQUE_ARCHIVOS = 'gdFi';          // bloques PNG privados con la música o los archivos que van dentro del disco
+const PIEZA = 8 * 1024 * 1024;           // tamaño de cada bloque
+const MAX_CORREO = 17 * 1024 * 1024;     // lo que cabe en un correo (Gmail admite 25 MB contando la codificación)
+const MAX_EXTRAS = 1.9e9;                // WhatsApp admite documentos de hasta 2 GB
 
 const DEF = {
   fit: 'cover', zoom: 100, offX: 0, offY: 0, rot90: 0, tilt: 0, flipH: false, flipV: false,
@@ -36,6 +40,7 @@ const cacheContraste = { prev: [null, null], full: [null, null] };   // [valor, 
 let ruido = { lado: 0, datos: null };
 let historia = [], futuro = [], ultimo = null;
 let enviado = false;
+let extras = [];                 // [{ file, nombre }] música o archivos que irán dentro del disco
 
 // ------------------------------------------------------------------ utilidades
 
@@ -258,7 +263,10 @@ function dibujar() {
   circulo(ctx, c, R(HOLE_R));
   ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
-  if (!foto) return;
+  if (!foto) {
+    dibujarAnillo(ctx, geo, c, R, S);
+    return;
+  }
 
   // Dibujo en el anillo de datos (como quick_preview())
   const lado = Math.max(16, Math.round(2 * geo.borde * ppm));
@@ -285,6 +293,19 @@ function dibujar() {
   const off = Math.round(c - lado / 2);
   ctx.drawImage(capa, off, off);
   ctx.restore();
+  dibujarAnillo(ctx, geo, c, R, S);
+}
+
+function dibujarAnillo(ctx, geo, c, R, S) {
+  // Zona que ocupan la música o los archivos (en azul, como en Disc Image Studio). Siempre visible aunque sea finísima.
+  const an = anilloArchivos(geo);
+  if (!an) return;
+  const fuera = Math.max(R(an.r), R(geo.r0) + Math.max(2, S / 250));
+  ctx.beginPath();
+  ctx.arc(c, c, fuera, 0, Math.PI * 2);
+  ctx.arc(c, c, R(geo.r0), 0, Math.PI * 2, true);
+  ctx.fillStyle = 'rgba(40, 110, 240, 0.8)';
+  ctx.fill('evenodd');
 }
 
 function ajustarLienzo() {
@@ -380,7 +401,115 @@ function llenarPresets() {
   $('#resumen-disco').textContent = geo ? `${{ cd: 'CD', dvd: 'DVD', bd: 'Blu-ray' }[tipo]} · ${geo.nombre}` : '';
   if (tipo !== 'cd' && s.levels !== 2) s.levels = 2;
   pintarControles();
+  pintarExtras();
   pedirDibujo();
+}
+
+// ------------------------------------------------------------------ música o archivos dentro del disco
+
+function tamanoTexto(b) {
+  if (b < 1e6) return `${Math.max(1, Math.round(b / 1e3))} KB`;
+  const v = b / 1e6;
+  return `${(v < 100 ? v.toFixed(1) : Math.round(v).toString()).replace('.', ',')} MB`;
+}
+
+function bytesExtras() {
+  return extras.reduce((t, x) => t + x.file.size, 0);
+}
+
+function anilloArchivos(geo) {
+  // Aproxima el anillo que ocupan: los sectores crecen con el área (r²) desde el radio interior.
+  if (!extras.length || !geo) return null;
+  let sect = 26 + 2 * extras.length;   // sistema de archivos (medido: una canción de 9,6 MB llega al sector 4714)
+  for (const x of extras) sect += Math.ceil(x.file.size / 2048);
+  sect = Math.ceil(sect / 16) * 16;
+  const frac = Math.min(1, sect / (geo.sectores_utiles || geo.sectores));
+  return { frac, r: Math.sqrt(geo.r0 ** 2 + (geo.r1 ** 2 - geo.r0 ** 2) * frac) };
+}
+
+function limiteExtras(geo) {
+  // Como mucho la mitad del disco, para que quede sitio para el dibujo.
+  return Math.min(MAX_EXTRAS, geo ? (geo.sectores_utiles || geo.sectores) * 2048 * 0.5 : MAX_EXTRAS);
+}
+
+function nombreSeguro(nombre, usados) {
+  // Nombres válidos en el disco (Joliet: hasta 64 letras) y en Windows, legibles y sin repetir (igual que el programa).
+  let n = String(nombre || '').normalize('NFC').replace(/:/g, ' -').replace(/"/g, "'")
+    .replace(/[\u0000-\u001f\\/*?<>|;]/g, '_').replace(/[\u{10000}-\u{10FFFF}]/gu, '')
+    .replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
+  if (!n) n = 'archivo';
+  const punto = n.lastIndexOf('.');
+  let base = punto > 0 ? n.slice(0, punto) : n, ext = punto > 0 ? n.slice(punto) : '';
+  if (ext.length > 12) { base = n; ext = ''; }
+  base = base.slice(0, 60 - ext.length).trim().replace(/\.+$/, '') || 'archivo';
+  if (/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(base)) base = `_${base}`;
+  let final = base + ext;
+  for (let k = 2; usados.has(final.toLowerCase()); k++) final = `${base.slice(0, 54 - ext.length)} (${k})${ext}`;
+  usados.add(final.toLowerCase());
+  return final;
+}
+
+function agregarExtras(lista) {
+  const geo = geometria();
+  const limite = limiteExtras(geo);
+  const usados = new Set(extras.map((x) => x.nombre.toLowerCase()));
+  let total = bytesExtras(), rechazados = 0;
+  for (const file of lista) {
+    if (!file.size) continue;
+    if (total + file.size > limite) { rechazados++; continue; }
+    extras.push({ file, nombre: nombreSeguro(file.name, usados) });
+    total += file.size;
+  }
+  pintarExtras();
+  pedirDibujo();
+  if (rechazados) {
+    estado(`No cupo ${rechazados === 1 ? 'un archivo' : `${rechazados} archivos`}: la música y los archivos pueden ocupar como mucho ${tamanoTexto(limite)}, para que quede sitio para el dibujo.`, 'error');
+  }
+}
+
+function quitarExtra(i) {
+  extras.splice(i, 1);
+  pintarExtras();
+  pedirDibujo();
+}
+
+function pintarExtras() {
+  const ul = $('#lista-extras');
+  ul.innerHTML = '';
+  extras.forEach((x, i) => {
+    const li = document.createElement('li');
+    li.className = 'fila';
+    const t = document.createElement('span');
+    t.className = 'fila-texto';
+    const b = document.createElement('b');
+    b.textContent = x.nombre;
+    const sm = document.createElement('small');
+    sm.textContent = tamanoTexto(x.file.size);
+    t.append(b, sm);
+    const q = document.createElement('button');
+    q.className = 'icono plano';
+    q.textContent = '✕';
+    q.title = q.ariaLabel = `Quitar ${x.nombre}`;
+    q.addEventListener('click', () => quitarExtra(i));
+    li.append(t, q);
+    ul.append(li);
+  });
+  const r = $('#resumen-extras');
+  const geo = geometria();
+  const an = anilloArchivos(geo);
+  r.hidden = !an;
+  r.className = 'explica';
+  if (!an) return;
+  const total = bytesExtras();
+  const mm = an.r - geo.r0;
+  const ancho = mm < 0.1 ? 'menos de 0,1 mm' : `${mm.toFixed(1).replace('.', ',')} mm`;
+  let texto = `${extras.length === 1 ? '1 archivo' : `${extras.length} archivos`}, ${tamanoTexto(total)}. `
+    + `Ocupa un anillo de ${ancho} junto al centro (en azul en la vista previa); ahí no se ve el dibujo.`;
+  if (total + 1e6 > MAX_CORREO) {
+    texto += ` Es demasiado para mandarlo por correo (unos ${Math.floor(MAX_CORREO / 1e6)} MB como mucho): usa «Descargar archivo» y envíalo por WhatsApp como «Documento».`;
+    r.className = 'explica aviso';
+  }
+  r.textContent = texto;
 }
 
 // ------------------------------------------------------------------ arrastrar, pellizcar, rueda, teclado
@@ -475,8 +604,8 @@ const TABLA_CRC = (() => {
   return t;
 })();
 
-function crc32(bytes) {
-  let c = 0xFFFFFFFF;
+function crc32(bytes, previo = 0) {
+  let c = (previo ^ 0xFFFFFFFF) >>> 0;
   for (let i = 0; i < bytes.length; i++) c = TABLA_CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
@@ -502,15 +631,43 @@ function conTexto(png, clave, texto) {
   return out;
 }
 
+function u32(n) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, n >>> 0);
+  return b;
+}
+
+async function bloquesArchivos(progreso) {
+  // Cada archivo va troceado en bloques «gdFi» (privados: los visores de imágenes los ignoran), en el orden de la lista.
+  const tipoB = new TextEncoder().encode(BLOQUE_ARCHIVOS);
+  const crcTipo = crc32(tipoB);
+  const total = bytesExtras();
+  const partes = [];
+  let hecho = 0;
+  for (const x of extras) {
+    for (let off = 0; off < x.file.size; off += PIEZA) {
+      const trozo = x.file.slice(off, Math.min(x.file.size, off + PIEZA));
+      const datos = new Uint8Array(await trozo.arrayBuffer());
+      const cab = new Uint8Array(8);
+      cab.set(u32(datos.length), 0);
+      cab.set(tipoB, 4);
+      partes.push(cab, datos, u32(crc32(datos, crcTipo)));
+      hecho += datos.length;
+      if (progreso) progreso(hecho / total);
+    }
+  }
+  return partes;
+}
+
 function limpio(t) {
   return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 }
 
-async function crearArchivo() {
+async function crearArchivo(progreso) {
   const geo = geometria();
   const comp = componer(conContraste('full'), EXPORT_SIZE);
-  const blob = await new Promise((ok, mal) => comp.toBlob((b) => (b ? ok(b) : mal(new Error('toBlob'))), 'image/png'));
-  const png = new Uint8Array(await blob.arrayBuffer());
+  const imagen = await new Promise((ok, mal) => comp.toBlob((b) => (b ? ok(b) : mal(new Error('toBlob'))), 'image/png'));
+  const png = new Uint8Array(await imagen.arrayBuffer());
   const ahora = new Date();
   const nombre = $('#nombre').value.trim(), autor = $('#autor').value.trim(), nota = $('#nota').value.trim();
   const meta = {
@@ -527,13 +684,20 @@ async function crearArchivo() {
       flip_h: s.flipH, flip_v: s.flipV, offset_x: s.offX, offset_y: s.offY, contrast: s.contrast, invert: s.invert,
       background: s.bg, lado: EXPORT_SIZE,
     },
+    archivos: extras.map((x) => ({ nombre: x.nombre, bytes: x.file.size, tipo: x.file.type || '' })),
+    archivos_bloque: BLOQUE_ARCHIVOS,
+    archivos_posicion: 'inner',
   };
   const pad = (n) => String(n).padStart(2, '0');
   const sello = `${ahora.getFullYear()}${pad(ahora.getMonth() + 1)}${pad(ahora.getDate())}-${pad(ahora.getHours())}${pad(ahora.getMinutes())}`;
+  const conMeta = conTexto(png, CLAVE_PNG, textoAscii(meta));
+  const fin = conMeta.length - 12;   // los bloques de archivos van justo antes de IEND
+  const partes = extras.length ? [conMeta.subarray(0, fin), ...(await bloquesArchivos(progreso)), conMeta.subarray(fin)] : [conMeta];
+  const blob = new Blob(partes, { type: 'image/png' });
   return {
-    bytes: conTexto(png, CLAVE_PNG, textoAscii(meta)),
+    blob, tamano: blob.size,
     nombreArchivo: `trabajo-${limpio(nombre) || 'disco'}-${sello}.png`,
-    nombre, autor, nota,
+    nombre, autor, nota, archivos: meta.archivos.map(({ nombre: n, bytes }) => ({ nombre: n, bytes })),
   };
 }
 
@@ -549,23 +713,28 @@ function estado(texto, clase = '') {
   el.className = `estado ${clase}`;
 }
 
+function avance(f) {
+  estado(`Preparando el archivo… ${Math.round(f * 100)} %`);
+}
+
 async function descargar() {
   if (!foto) return;
   estado('Preparando el archivo…');
   try {
-    const a = await crearArchivo();
-    const url = URL.createObjectURL(new Blob([a.bytes], { type: 'image/png' }));
+    const a = await crearArchivo(avance);
+    const url = URL.createObjectURL(a.blob);
     const enlace = document.createElement('a');
     enlace.href = url;
     enlace.download = a.nombreArchivo;
     document.body.append(enlace);
     enlace.click();
     enlace.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-    estado(`Archivo listo: ${a.nombreArchivo} (${(a.bytes.length / 1e6).toFixed(1)} MB). Si lo mandas por WhatsApp, envíalo como «Documento» para que no lo comprima.`, 'bien');
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+    estado(`Archivo listo: ${a.nombreArchivo} (${tamanoTexto(a.tamano)}). Si lo mandas por WhatsApp, envíalo como «Documento»: como foto lo comprime y se pierde lo que lleva dentro.`, 'bien');
   } catch (e) {
     console.error(e);
-    estado('No se pudo crear el archivo. Prueba con una foto más pequeña.', 'error');
+    estado(extras.length ? 'No se pudo crear el archivo. Prueba quitando algún archivo grande o con una foto más pequeña.'
+      : 'No se pudo crear el archivo. Prueba con una foto más pequeña.', 'error');
   }
 }
 
@@ -586,21 +755,29 @@ async function enviar() {
     $('#nombre').focus();
     return;
   }
+  if (bytesExtras() + 1e6 > MAX_CORREO) {
+    estado(`Con la música o los archivos que agregaste no cabe en un correo (unos ${Math.floor(MAX_CORREO / 1e6)} MB como mucho). Pulsa «Descargar archivo» y mándalo por WhatsApp como «Documento».`, 'error');
+    return;
+  }
   guardarDatos();
   const boton = $('#enviar');
   boton.disabled = true;
   try {
     estado('Preparando el archivo…');
-    const a = await crearArchivo();
-    estado(`Enviando ${(a.bytes.length / 1e6).toFixed(1)} MB… (con datos móviles puede tardar un minuto)`);
+    const a = await crearArchivo(avance);
+    if (a.tamano > MAX_CORREO) {
+      throw Object.assign(new Error(`El trabajo pesa ${tamanoTexto(a.tamano)} y no cabe en un correo. Pulsa «Descargar archivo» y mándalo por WhatsApp como «Documento».`), { sinReintento: true });
+    }
+    const bytes = new Uint8Array(await a.blob.arrayBuffer());
+    estado(`Enviando ${tamanoTexto(a.tamano)}… (con datos móviles puede tardar ${a.tamano > 5e6 ? 'unos minutos' : 'un minuto'})`);
     const control = new AbortController();
-    const espera = setTimeout(() => control.abort(), 180000);
+    const espera = setTimeout(() => control.abort(), Math.max(180000, (a.tamano / 1e6) * 40000));
     // Cuerpo de texto plano: así el navegador no hace la consulta previa (CORS) que Apps Script no responde.
     const r = await fetch(CONFIG.envio, {
       method: 'POST',
       body: JSON.stringify({
         clave, nombre: a.nombre, autor: a.autor, nota: a.nota, nombreArchivo: a.nombreArchivo,
-        archivo: aBase64(a.bytes), app: `web ${VERSION}`,
+        archivos: a.archivos, archivo: aBase64(bytes), app: `web ${VERSION}`,
       }),
       signal: control.signal,
     });
@@ -612,7 +789,7 @@ async function enviar() {
   } catch (e) {
     console.error(e);
     const msg = e.name === 'AbortError' ? 'El envío tardó demasiado.' : e.message;
-    estado(`${msg} Revisa la conexión y vuelve a intentarlo, o usa «Descargar archivo».`, 'error');
+    estado(e.sinReintento ? msg : `${msg} Revisa la conexión y vuelve a intentarlo, o usa «Descargar archivo».`, 'error');
   } finally {
     boton.disabled = !foto;
   }
@@ -675,6 +852,8 @@ async function iniciar() {
   $('#rehacer').addEventListener('click', rehacer);
   for (const b of $$('[data-elegir]')) b.addEventListener('click', () => $('#archivo').click());
   $('#archivo').addEventListener('change', (e) => { cargarFoto(e.target.files[0]); e.target.value = ''; });
+  $('#agregar-extras').addEventListener('click', () => $('#archivo-extras').click());
+  $('#archivo-extras').addEventListener('change', (e) => { agregarExtras([...e.target.files]); e.target.value = ''; });
   $('#tipo').addEventListener('change', (e) => { tipo = e.target.value; llenarPresets(); });
   $('#preset').addEventListener('change', (e) => { presetId = e.target.value; llenarPresets(); });
   $('#enviar').addEventListener('click', enviar);
@@ -693,11 +872,15 @@ async function iniciar() {
   document.addEventListener('dragover', (e) => e.preventDefault());
   document.addEventListener('drop', (e) => {
     e.preventDefault();
-    const f = [...(e.dataTransfer?.files || [])].find((x) => x.type.startsWith('image/'));
+    // Una foto se usa para el dibujo; lo demás (una canción, por ejemplo) va dentro del disco.
+    const todos = [...(e.dataTransfer?.files || [])];
+    const f = todos.find((x) => x.type.startsWith('image/'));
     if (f) cargarFoto(f);
+    const otros = todos.filter((x) => x !== f);
+    if (otros.length) agregarExtras(otros);
   });
   window.addEventListener('beforeunload', (e) => {
-    if (foto && !enviado) e.preventDefault();
+    if ((foto || extras.length) && !enviado) e.preventDefault();
   });
   new ResizeObserver(ajustarLienzo).observe($('#caja'));
 

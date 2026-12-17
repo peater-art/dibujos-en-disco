@@ -32,4 +32,4 @@ Edita `CLAVE`, guarda y ve a **«Implementar» → «Gestionar implementaciones�
 
 ## Límites
 
-Gmail deja enviar unos 100 correos al día con este método, y cada archivo pesa entre 0,5 y 8 MB. Sin el código de envío nadie puede usar el buzón.
+Gmail deja enviar unos 100 correos al día con este método. Un diseño solo pesa entre 0,5 y 8 MB, y con una canción, unos 5 a 15 MB. La app no manda por correo más de 17 MB: para algo más grande pide descargar el archivo y enviarlo por WhatsApp como documento. Sin el código de envío nadie puede usar el buzón.

@@ -118,8 +118,16 @@
       <p class="explica" id="fuente-preset"></p>
     </details>
 
+    <div class="grupo" id="grupo-extras">
+      <div class="grupo-cabeza"><h2>4. Música o archivos <small>(opcional)</small></h2>
+        <button id="agregar-extras" class="pequeno">Agregar…</button></div>
+      <p class="explica">Por ejemplo, una canción en MP3: se guarda dentro del disco, en un anillo muy fino junto al centro, y el dibujo va en el resto. Se puede escuchar en un computador o en un reproductor de DVD que lea MP3.</p>
+      <ul class="lista-extras" id="lista-extras"></ul>
+      <p class="explica" id="resumen-extras" hidden></p>
+    </div>
+
     <div class="grupo enviar">
-      <div class="grupo-cabeza"><h2>4. Enviar para grabar</h2></div>
+      <div class="grupo-cabeza"><h2>5. Enviar para grabar</h2></div>
       <label class="fila campo"><span>Nombre del diseño</span>
         <input type="text" id="nombre" maxlength="80" placeholder="Por ejemplo: Foto de la abuela" autocomplete="off"></label>
       <label class="fila campo"><span>Tu nombre</span>
@@ -138,6 +146,7 @@
 </main>
 
 <input type="file" id="archivo" accept="image/*" hidden>
+<input type="file" id="archivo-extras" multiple hidden>
 
 <dialog id="dialogo-ayuda">
   <h2>Cómo funciona</h2>
@@ -145,8 +154,10 @@
     <li><b>Elige una foto</b> de tu celular o computador.</li>
     <li><b>Acomódala</b>: arrástrala con el dedo o el mouse; con dos dedos (o la rueda del mouse) cambias el tamaño. Abajo hay más ajustes.</li>
     <li>Mira la vista previa: <b>lo oscuro es lo que se quema</b>. Las fotos con buen contraste y caras grandes salen mejor.</li>
+    <li>Si quieres, <b>agrega una canción</b> (u otros archivos) para que vaya dentro del disco.</li>
     <li>Escribe un nombre para el diseño y pulsa <b>«Enviar para grabar»</b>. Le llega a quien graba los discos.</li>
   </ol>
+  <p><b>Canciones en iPhone:</b> tienen que estar en la app «Archivos» (por ejemplo un MP3 descargado). Las de Apple Music o Spotify están protegidas y no se pueden usar.</p>
   <p>La foto no sale de tu equipo hasta que pulsas «Enviar».</p>
   <h3>Tenerla como app</h3>
   <p><b>iPhone (Safari):</b> botón Compartir <span aria-hidden="true">⎋</span> → «Añadir a pantalla de inicio».<br>
